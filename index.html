@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sustainable Life Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Instrument+Sans:wght@400;500&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="stylesheet" href="sustainablelifestyle.css">
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="cring"></div>
+<div class="toast" id="toast"></div>
+
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="closeMobile();showSection('dashboard')">Dashboard</a>
+  <a href="#" onclick="closeMobile();showSection('habits')">Habits</a>
+  <a href="#" onclick="closeMobile();showSection('reports')">Reports</a>
+  <a href="#" onclick="closeMobile();showSection('community')">Community</a>
+  <button class="btn-primary" onclick="closeMobile();openModal()">Log Today</button>
+</div>
+
+
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Log Today</div>
+    <div class="modal-sub" id="modalDate">Thursday, April 3 · Week 14</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Carbon (kg CO₂e)</label>
+        <div class="form-range-wrap">
+          <input type="range" class="form-range" min="0" max="15" step="0.1" value="4.2" id="rCarbon" oninput="document.getElementById('vCarbon').textContent=parseFloat(this.value).toFixed(1)">
+          <span class="range-val" id="vCarbon">4.2</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Water (litres)</label>
+        <div class="form-range-wrap">
+          <input type="range" class="form-range" min="0" max="300" step="1" value="115" id="rWater" oninput="document.getElementById('vWater').textContent=this.value">
+          <span class="range-val" id="vWater">115</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Plant meals today</label>
+        <input type="number" class="form-input" min="0" max="5" value="2" id="fMeals" placeholder="0–5">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Km car-free</label>
+        <input type="number" class="form-input" min="0" max="100" value="8" id="fKm" placeholder="km">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Waste recycled / composted (%)</label>
+      <div class="form-range-wrap">
+        <input type="range" class="form-range" min="0" max="100" step="1" value="87" id="rWaste" oninput="document.getElementById('vWaste').textContent=this.value+'%'">
+        <span class="range-val" id="vWaste">87%</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Habits completed today</label>
+      <div class="habit-toggles">
+        <label class="habit-toggle checked" onclick="toggleHabit(this)">
+          <input type="checkbox" checked>
+          <div class="ht-box"><span class="ht-check">✓</span></div>
+          <span class="ht-label">🥦 Plant meal</span>
+        </label>
+        <label class="habit-toggle" onclick="toggleHabit(this)">
+          <input type="checkbox">
+          <div class="ht-box"><span class="ht-check">✓</span></div>
+          <span class="ht-label">🚲 Car-free</span>
+        </label>
+        <label class="habit-toggle checked" onclick="toggleHabit(this)">
+          <input type="checkbox" checked>
+          <div class="ht-box"><span class="ht-check">✓</span></div>
+          <span class="ht-label">♻️ Zero single-use</span>
+        </label>
+        <label class="habit-toggle checked" onclick="toggleHabit(this)">
+          <input type="checkbox" checked>
+          <div class="ht-box"><span class="ht-check">✓</span></div>
+          <span class="ht-label">💡 Lights off</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notes (optional)</label>
+      <textarea class="form-input" rows="2" placeholder="Anything notable today…" style="resize:vertical"></textarea>
+    </div>
+
+    <button class="submit-btn" onclick="submitLog()">Save today's log →</button>
+  </div>
+</div>
+
+<div class="shell">
+
+  
+  <nav>
+    <div class="logo">Vikas<em>Singh</em><br>
+      Akshya <em>Rana</em> <br>
+      Kanha <em>Rathore</em>
+      
+
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" class="nav-link active-link" onclick="showSection('dashboard')">Dashboard</a></li>
+      <li><a href="#" class="nav-link" onclick="showSection('habits')">Habits</a></li>
+      <li><a href="#" class="nav-link" onclick="showSection('reports')">Reports</a></li>
+      <li><a href="#" class="nav-link" onclick="showSection('community')">Community</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="nav-pill" onclick="openModal()">Log today</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMobile()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  
+  <div id="sec-dashboard" class="section-page">
+
+    <div class="hero">
+      <div>
+        <div class="hero-label" id="heroWeekLabel">Week 14 · April 2026</div>
+        <h1 class="hero-title">Live lightly,<br><em>beautifully.</em></h1>
+        <p class="hero-desc">Track your carbon, food, movement, and waste in one elegant space. Small shifts compound into something remarkable.</p>
+        <div class="hero-cta">
+          <button class="btn-primary" onclick="openModal()">Log today</button>
+          <a href="#" class="btn-ghost" onclick="showSection('reports')">See impact</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="ring-wrap">
+          <div class="ring"></div>
+          <div class="ring"></div>
+          <div class="ring"></div>
+          <div class="score-center">
+            <div class="score-big" id="heroScore">82<span class="score-denom">/100</span></div>
+            <div class="score-tag">eco score</div>
+          </div>
+          <div class="badge"><strong id="badgeCO2">4.2kg</strong>CO₂ saved</div>
+          <div class="badge"><strong id="badgeStreak">18d</strong>streak</div>
+          <div class="badge"><strong id="badgeWaste">87%</strong>waste diverted</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics" id="metrics-section">
+      <div class="metric" data-icon="🌿">
+        <div class="metric-label">Carbon saved</div>
+        <div class="metric-value" id="mCarbon">4.2<span class="metric-unit">kg</span></div>
+        <div class="metric-delta up">↑ 12% vs last week</div>
+      </div>
+      <div class="metric" data-icon="🥦">
+        <div class="metric-label">Plant meals</div>
+        <div class="metric-value" id="mMeals">11<span class="metric-unit">/wk</span></div>
+        <div class="metric-delta up">↑ 2 more than usual</div>
+      </div>
+      <div class="metric" data-icon="🚲">
+        <div class="metric-label">Km car-free</div>
+        <div class="metric-value" id="mKm">34<span class="metric-unit">km</span></div>
+        <div class="metric-delta up">↑ 8 km gained</div>
+      </div>
+      <div class="metric" data-icon="♻️">
+        <div class="metric-label">Waste diverted</div>
+        <div class="metric-value" id="mWaste">87<span class="metric-unit">%</span></div>
+        <div class="metric-delta dn">↓ 3% vs target</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <div class="card-title" id="chartTitle">Carbon footprint</div>
+        <div class="card-sub" id="chartSub">Monthly emissions vs goal · kg CO₂ equivalent</div>
+        <div class="chart-tabs">
+          <button class="ctab on" onclick="switchTab(this,'carbon')">Carbon</button>
+          <button class="ctab" onclick="switchTab(this,'water')">Water</button>
+          <button class="ctab" onclick="switchTab(this,'waste')">Waste</button>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="mainChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Habit streaks</div>
+        <div class="card-sub">Tap any dot to toggle — 3 levels</div>
+        <div class="habits" id="habitsContainer"></div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="card-title">This week</div>
+        <div class="card-sub">Daily eco score</div>
+        <div class="week-days" id="weekDays"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Today's nudge</div>
+        <div class="card-sub">Tap dots to browse tips</div>
+        <div id="tipsWrap"></div>
+        <div class="tip-nav" id="tipNav"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Emissions mix</div>
+        <div class="card-sub">By category this month</div>
+        <div class="donut-wrap">
+          <canvas id="donutChart"></canvas>
+          <div class="donut-center">
+            <div class="donut-pct" id="donutPct">4.2</div>
+            <div class="donut-label">kg CO₂e</div>
+          </div>
+        </div>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-logo">THANKU</div>
+      <div class="footer-note">Tracking a lighter life since 2024 · Data is yours, always.</div>
+    </footer>
+
+  </div>
+
+
+  <div id="sec-habits" class="section-page" style="display:none">
+
+    <div class="section-header">
+      <div class="hero-label">Your progress</div>
+      <h1 class="hero-title">Habit <em>Tracker</em></h1>
+      <p class="hero-desc">Build small daily actions into lasting sustainable routines.</p>
+    </div>
+
+    <div class="main-grid" style="margin-top:2rem">
+      <div class="card">
+        <div class="card-title">Weekly streaks</div>
+        <div class="card-sub">Tap any dot to toggle · empty → half → full</div>
+        <div class="habits" id="habitsContainer2"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">This week</div>
+        <div class="card-sub">Daily eco score</div>
+        <div class="week-days" id="weekDays2"></div>
+      </div>
+    </div>
+
+    <div class="bottom-grid" style="margin-top:1.5rem">
+      <div class="card">
+        <div class="card-title">🥦 Plant meals</div>
+        <div class="card-sub">Goal: 3 per day</div>
+        <div class="metric-value" style="font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--cream);margin-top:.5rem">11<span class="metric-unit">/wk</span></div>
+        <div class="metric-delta up" style="margin-top:.5rem">↑ 2 more than last week</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🚲 Car-free km</div>
+        <div class="card-sub">Goal: 50 km/week</div>
+        <div class="metric-value" style="font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--cream);margin-top:.5rem">34<span class="metric-unit">km</span></div>
+        <div class="metric-delta up" style="margin-top:.5rem">↑ 8 km gained today</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔥 Longest streak</div>
+        <div class="card-sub">Lights off early</div>
+        <div class="metric-value" style="font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--cream);margin-top:.5rem">25<span class="metric-unit">days</span></div>
+        <div class="metric-delta up" style="margin-top:.5rem">Keep going! 🌿</div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-logo">THANKU</div>
+      <div class="footer-note">Tracking a lighter life since 2024 · Data is yours, always.</div>
+    </footer>
+
+  </div>
+
+  
+  <div id="sec-reports" class="section-page" style="display:none">
+
+    <div class="section-header">
+      <div class="hero-label">Analytics</div>
+      <h1 class="hero-title">Your <em>Reports</em></h1>
+      <p class="hero-desc">Visualise your carbon, water and waste trends over time.</p>
+    </div>
+
+    <div class="metrics" style="margin-top:2rem">
+      <div class="metric" data-icon="🌿">
+        <div class="metric-label">Carbon saved</div>
+        <div class="metric-value">4.2<span class="metric-unit">kg</span></div>
+        <div class="metric-delta up">↑ 12% vs last week</div>
+      </div>
+      <div class="metric" data-icon="💧">
+        <div class="metric-label">Water saved</div>
+        <div class="metric-value">115<span class="metric-unit">L</span></div>
+        <div class="metric-delta up">↑ Below goal!</div>
+      </div>
+      <div class="metric" data-icon="♻️">
+        <div class="metric-label">Waste diverted</div>
+        <div class="metric-value">87<span class="metric-unit">%</span></div>
+        <div class="metric-delta dn">↓ 3% vs target</div>
+      </div>
+      <div class="metric" data-icon="📈">
+        <div class="metric-label">Eco score</div>
+        <div class="metric-value">82<span class="metric-unit">/100</span></div>
+        <div class="metric-delta up">↑ Great progress!</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem;margin-bottom:1.5rem">
+      <div class="card-title" id="chartTitle2">Carbon footprint</div>
+      <div class="card-sub" id="chartSub2">Monthly emissions vs goal · kg CO₂e</div>
+      <div class="chart-tabs">
+        <button class="ctab on" onclick="switchTab2(this,'carbon')">Carbon</button>
+        <button class="ctab" onclick="switchTab2(this,'water')">Water</button>
+        <button class="ctab" onclick="switchTab2(this,'waste')">Waste</button>
+      </div>
+      <div class="chart-canvas-wrap"><canvas id="mainChart2"></canvas></div>
+    </div>
+
+    <div class="main-grid" style="margin-bottom:2rem">
+      <div class="card">
+        <div class="card-title">Emissions mix</div>
+        <div class="card-sub">By category this month</div>
+        <div class="donut-wrap">
+          <canvas id="donutChart2"></canvas>
+          <div class="donut-center">
+            <div class="donut-pct">4.2</div>
+            <div class="donut-label">kg CO₂e</div>
+          </div>
+        </div>
+        <div class="donut-legend" id="donutLegend2"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Today's nudge</div>
+        <div class="card-sub">Science-backed tips</div>
+        <div id="tipsWrap2"></div>
+        <div class="tip-nav" id="tipNav2"></div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-logo">THANKU</div>
+      <div class="footer-note">Tracking a lighter life since 2024 · Data is yours, always.</div>
+    </footer>
+
+  </div>
+
+
+  <div id="sec-community" class="section-page" style="display:none">
+
+    <div class="section-header">
+      <div class="hero-label">Together we grow</div>
+      <h1 class="hero-title">Our <em>Community</em></h1>
+      <p class="hero-desc">Connect with 1,284 people living lighter, greener lives.</p>
+    </div>
+
+    <div class="metrics" style="margin-top:2rem">
+      <div class="metric" data-icon="👥">
+        <div class="metric-label">Members</div>
+        <div class="metric-value">1,284</div>
+        <div class="metric-delta up">↑ 34 joined this week</div>
+      </div>
+      <div class="metric" data-icon="🌿">
+        <div class="metric-label">CO₂ saved together</div>
+        <div class="metric-value">5.2<span class="metric-unit">t</span></div>
+        <div class="metric-delta up">↑ This month</div>
+      </div>
+      <div class="metric" data-icon="🔥">
+        <div class="metric-label">Active streaks</div>
+        <div class="metric-value">847</div>
+        <div class="metric-delta up">Keep it up!</div>
+      </div>
+      <div class="metric" data-icon="💬">
+        <div class="metric-label">Posts this week</div>
+        <div class="metric-value">213</div>
+        <div class="metric-delta up">↑ Very active!</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem;margin-bottom:1.5rem">
+      <div class="card-title">Community Feed</div>
+      <div class="card-sub">Recent updates from members</div>
+      <div id="communityFeed" style="display:flex;flex-direction:column;gap:1.2rem;margin-top:1rem"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:2rem">
+      <div class="card-title">Share your win 🌿</div>
+      <div class="card-sub">Inspire others with your progress</div>
+      <textarea class="form-input" rows="3" placeholder="What sustainable thing did you do today?…" style="resize:vertical;margin-top:1rem"></textarea>
+      <button class="submit-btn" style="margin-top:1rem" onclick="showToast('Post shared with the community! 🌿')">Share with community →</button>
+    </div>
+
+    <footer>
+      <div class="footer-logo">THANKU</div>
+      <div class="footer-note">Tracking a lighter life since 2024 · Data is yours, always.</div>
+    </footer>
+
+  </div>
+
+</div>
+
+<script src="sustainablelifestyle.js"></script>
+</body>
+</html>
